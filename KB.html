@@ -225,6 +225,31 @@
         tbody tr:last-child td { border-bottom: none; }
         tbody tr:hover td { filter: brightness(0.97); }
 
+        tbody tr.row-no-db {
+            opacity: 0.4;
+        }
+        tbody tr.row-no-db:hover td {
+            filter: brightness(0.97);
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            text-transform: none;
+            cursor: pointer;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--ios-blue);
+            cursor: pointer;
+        }
+
         .badge {
             display: inline-block;
             padding: 2px 6px;
@@ -736,6 +761,13 @@
                 <label for="materialSelect">Материал</label>
                 <select id="materialSelect" class="form-control"><option value="">Все материалы</option></select>
             </div>
+
+            <div class="form-group">
+                <label class="checkbox-label" for="dbFilterCheckbox">
+                    <input type="checkbox" id="dbFilterCheckbox" checked>
+                    Наличие в БД
+                </label>
+            </div>
         </div>
         <div class="drawer-footer">
             <a href="https://exd.ru/pdf/%D0%9F%D0%BB%D0%B0%D0%BA%D0%B0%D1%82%20%D0%BF%D0%BE%20%D0%B2%D0%B7%D1%80%D1%8B%D0%B2%D0%BE%D0%B7%D0%B0%D1%89%D0%B8%D1%82%D0%B5_2026.pdf" target="_blank">Плакат взрывозащиты</a>
@@ -839,6 +871,7 @@
         const mfgSelect = document.getElementById('mfgSelect');
         const cableDiameterInput = document.getElementById('cableDiameterInput');
         const armorInput = document.getElementById('armorInput');
+        const dbFilterCheckbox = document.getElementById('dbFilterCheckbox');
 
         const tableBody = document.getElementById('tableBody');
         const statusInfo = document.getElementById('statusInfo');
@@ -933,6 +966,7 @@
             stateO = true;
             btnEx.classList.add('active');
             btnO.classList.add('active');
+            if (dbFilterCheckbox) dbFilterCheckbox.checked = true;
         }
 
         function updateLayoutByFunction() {
@@ -1080,6 +1114,11 @@
             if (excludeField !== 'mfg' && mfgSelect.value && (item['Manufacturer'] || '').trim() !== mfgSelect.value) return false;
             if (excludeField !== 'material' && materialSelect.value && (item['Material'] || '').trim() !== materialSelect.value) return false;
 
+            if (excludeField !== 'db' && dbFilterCheckbox && !dbFilterCheckbox.checked) {
+                const upp = (item['PartNumber'] || '').trim();
+                if (!upp) return false;
+            }
+
             return true;
         }
 
@@ -1154,7 +1193,8 @@
             const isFilterActive = selectedFunc !== 'all' || 
                 (holeSelect && holeSelect.value) || podKvSelect.value || materialSelect.value || 
                 mrSelect.value || mfgSelect.value || cableRange || armorRange || 
-                stateEx !== true || stateO !== true;
+                stateEx !== true || stateO !== true ||
+                (dbFilterCheckbox && !dbFilterCheckbox.checked);
 
             openDrawerBtn.classList.toggle('active', isFilterActive);
             resetTopBtn.style.display = isFilterActive ? 'flex' : 'none';
@@ -1214,9 +1254,11 @@
                 }
 
                 const uppCode = item['PartNumber'] || '-';
+                const rawUpp = (item['PartNumber'] || '').trim();
+                const hasUpp = rawUpp !== '';
 
                 return `
-                    <tr>
+                    <tr class="${hasUpp ? '' : 'row-no-db'}">
                         <td>${mfgName || '-'}</td>
                         <td>${exHtml}</td>
                         <td>${cableHtml}</td>
@@ -1356,6 +1398,11 @@
                 updateDynamicOptions();
                 applyFilters();
             });
+        });
+
+        dbFilterCheckbox.addEventListener('change', () => {
+            updateDynamicOptions();
+            applyFilters();
         });
 
         [cableDiameterInput, armorInput].forEach(input => input.addEventListener('input', () => {
