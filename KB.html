@@ -709,7 +709,7 @@
                 <label for="functionSelect">Тип изделия</label>
                 <select id="functionSelect" class="form-control">
                     <option value="all">Все</option>
-                    <option value="gland">Кабельный ввод</option>
+                    <option value="gland" selected>Кабельный ввод</option>
                     <option value="adapter">Переходник</option>
                     <option value="plug">Заглушка</option>
                     <option value="coupler">Муфта</option>
@@ -1419,7 +1419,7 @@
         resetTopBtn.addEventListener('click', () => {
             searchInput.value = '';
             clearSearchBtn.style.display = 'none';
-            functionSelect.value = 'all';
+            functionSelect.value = 'gland';
             resetFilterFields();
             updateLayoutByFunction();
             updateDynamicOptions();
